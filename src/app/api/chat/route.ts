@@ -75,7 +75,7 @@ const FALLBACK_RESPONSES: Record<string, string> = {
   'how to start': 'Getting started is easy! Create an account, connect your wallet (MetaMask recommended), and explore our AI-powered tools. You can start tracking your carbon footprint immediately.',
   'trading': 'Our platform provides a secure marketplace for buying and selling verified carbon credits from renewable energy, forest conservation, methane capture, and direct air capture projects.',
   'portfolio': 'Track your carbon credit investments, offset history, and environmental impact with our Portfolio feature. View real-time valuations and sustainability metrics.',
-  'security': 'VerdiLedger supports wallet connectivity. Never share your private keys or seed phrase. Review the deployment's privacy and security configuration before using it.',
+  'security': 'VerdiLedger supports wallet connectivity. Never share your private keys or seed phrase. Review the deployment privacy and security configuration before using it.',
   'blockchain': 'VerdiLedger is built on Ethereum with smart contracts for secure, transparent carbon credit transactions. We also integrate with other EVM-compatible networks.',
   'cryptocurrency': 'Our platform integrates with major crypto platforms to track carbon-related cryptocurrency investments, green tokens, and environmental blockchain projects.',
   'sustainable alternatives': 'We recommend eco-friendly alternatives across various categories including renewable energy, sustainable transportation, green products, and carbon-neutral services.',
