@@ -1,0 +1,31 @@
+const ts = require('typescript'), fs = require('fs'), assert = require('node:assert/strict');
+const { NextRequest } = require('next/server');
+const file = 'src/app/api/staff/[action]/route.ts';
+const js = ts.transpileModule(fs.readFileSync(file,'utf8'), {compilerOptions:{target:ts.ScriptTarget.ES2021,module:ts.ModuleKind.CommonJS}}).outputText;
+const routes = {};
+new Function("exports","require",js)(routes,require);
+const run = (action, method='GET', cookie='') => routes[method](new NextRequest('https://example.org/api/staff/'+action,{method,headers:{'content-type':'application/json',cookie}}),{params:{action}});
+(async()=>{
+ global.fetch=async()=>Response.json({success:true,access_token:'test',refresh_token:'hidden',expires_in:900});
+ assert.equal((await run('held')).status,401);
+ assert.equal((await run('wallet')).status,401);
+ assert.equal((await run('wallet','POST')).status,401);
+ assert.equal((await run('unknown')).status,404);
+ const login=await run('login','POST');
+ assert.deepEqual(await login.json(),{success:true});
+ assert.match(login.headers.get('set-cookie'),/HttpOnly/i);
+ global.fetch=async(url,opts)=>{assert.equal(opts.headers.get('Authorization'),'Bearer test');return Response.json({success:true,transactions:[]})};
+ assert.equal((await run('held','GET','carbonx_session=test')).status,200);
+ global.fetch=async(url,opts)=>{
+   assert.ok(url.endsWith('/api/wallet'));
+   assert.equal(opts.headers.get('Authorization'),'Bearer test');
+   return Response.json({success:true,wallet:{balance:10000}});
+ };
+ assert.equal((await (await run('wallet','GET','carbonx_session=test')).json()).wallet.balance,10000);
+ global.fetch=async()=>new Response(null,{status:409});
+ assert.equal((await run('wallet','POST','carbonx_session=test')).status,409);
+ global.fetch=async()=>new Response(null,{status:403});
+ assert.equal((await run('decision','POST','carbonx_session=test')).status,403);
+ assert.match((await run('logout','POST')).headers.get('set-cookie'),/1970/);
+ console.log('Staff session checks passed');
+})().catch(e=>{console.error(e);process.exitCode=1});

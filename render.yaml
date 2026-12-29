@@ -1,0 +1,25 @@
+services:
+  - type: web
+    plan: free
+    name: verdiledger-backend
+    runtime: python
+    healthCheckPath: /ready
+    buildCommand: >-
+      cd backend && pip install -r requirements.txt &&
+      python -m unittest discover -s tests -p test_review.py &&
+      python -m unittest discover -s tests -p test_ledger.py &&
+      python -c "from ml.price_pipeline import train_price_model; from ml.fraud_pipeline import train_fraud_model; train_price_model(); train_fraud_model()"
+    startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: WALLET_LEDGER_SECRET
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
